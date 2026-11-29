@@ -8,6 +8,7 @@ import TaskCard from "../../../components/TaskCard";
 import Toast from "../../../components/Toast";
 import DeleteConfirmModal from "../../../components/DeleteConfirmModal";
 import TaskModal from "../../../components/TaskModal";
+import TaskViewModal from "../../../components/TaskViewModal";
 
 const columnStyles = {
   pending: { icon: "○", color: "amber" },
@@ -23,6 +24,7 @@ export default function AllTasksPage() {
   const [loadError, setLoadError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [viewingId, setViewingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
   const [busyIds, setBusyIds] = useState(() => new Set());
@@ -182,9 +184,12 @@ export default function AllTasksPage() {
   }
 
   function openEdit(task) {
+    setViewingId(null);
     setEditingTask(task);
     setModalOpen(true);
   }
+
+  const viewingTask = viewingId ? tasks.find((item) => item._id === viewingId) : null;
 
   const style = columnStyles[status];
 
@@ -248,6 +253,7 @@ export default function AllTasksPage() {
                 task={task}
                 busy={busyIds.has(task._id)}
                 onStatusChange={updateStatus}
+                onView={(item) => setViewingId(item._id)}
                 onEdit={openEdit}
                 onDelete={requestDelete}
               />
@@ -269,6 +275,13 @@ export default function AllTasksPage() {
         </footer>
       </div>
 
+      {viewingTask && (
+        <TaskViewModal
+          task={viewingTask}
+          onClose={() => setViewingId(null)}
+          onEdit={openEdit}
+        />
+      )}
       {modalOpen && (
         <TaskModal
           key={editingTask?._id || "create"}

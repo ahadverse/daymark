@@ -26,6 +26,7 @@ export default function Column({
   onDragLeave,
   onDrop,
   onStatusChange,
+  onView,
   onEdit,
   onDelete,
   onCardDragStart,
@@ -67,6 +68,7 @@ export default function Column({
                 task={task}
                 busy={busyIds.has(task._id)}
                 onStatusChange={onStatusChange}
+                onView={onView}
                 onEdit={onEdit}
                 onDelete={onDelete}
                 onDragStart={onCardDragStart}

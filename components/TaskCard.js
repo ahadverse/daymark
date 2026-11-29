@@ -41,7 +41,7 @@ const TAG_ICON_CONTENT = {
   ),
 };
 
-function TagIcon({ tag }) {
+export function TagIcon({ tag }) {
   return (
     <svg className="task-tag-icon" viewBox="0 0 20 20" aria-hidden="true">
       {TAG_ICON_CONTENT[tag]}
@@ -49,7 +49,7 @@ function TagIcon({ tag }) {
   );
 }
 
-function initials(name) {
+export function initials(name) {
   return name
     .split(" ")
     .map((part) => part[0])
@@ -106,6 +106,7 @@ export default function TaskCard({
   task,
   busy,
   onStatusChange,
+  onView,
   onEdit,
   onDelete,
   onDragStart,
@@ -132,6 +133,18 @@ export default function TaskCard({
           {task.priority}
         </span>
         <div className="card-actions">
+          <button
+            type="button"
+            className="view-button"
+            aria-label={`View ${task.title}`}
+            disabled={busy}
+            onClick={() => onView?.(task)}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M2.5 10s2.7-4.8 7.5-4.8S17.5 10 17.5 10s-2.7 4.8-7.5 4.8S2.5 10 2.5 10Z" />
+              <circle cx="10" cy="10" r="2.2" />
+            </svg>
+          </button>
           <button
             type="button"
             className="edit-button"
