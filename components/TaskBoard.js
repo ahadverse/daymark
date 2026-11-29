@@ -11,6 +11,7 @@ import { PRIORITIES, STATUSES, TASK_TAGS, TEAM_MEMBERS } from "../lib/constants"
 import Column from "./Column";
 import DeleteConfirmModal from "./DeleteConfirmModal";
 import TaskModal from "./TaskModal";
+import TaskViewModal from "./TaskViewModal";
 import Toast from "./Toast";
 
 export default function TaskBoard() {
@@ -19,6 +20,7 @@ export default function TaskBoard() {
   const [loadError, setLoadError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [viewingId, setViewingId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toast, setToast] = useState(null);
   const [busyIds, setBusyIds] = useState(() => new Set());
@@ -163,9 +165,12 @@ export default function TaskBoard() {
   }
 
   function openEdit(task) {
+    setViewingId(null);
     setEditingTask(task);
     setModalOpen(true);
   }
+
+  const viewingTask = viewingId ? tasks.find((item) => item._id === viewingId) : null;
 
   function setTaskBusy(id, isBusy) {
     setBusyIds((current) => {
@@ -476,6 +481,7 @@ export default function TaskBoard() {
                   setDragTarget("");
                 }}
                 onStatusChange={updateStatus}
+                onView={(task) => setViewingId(task._id)}
                 onEdit={openEdit}
                 onDelete={requestDelete}
                 busyIds={busyIds}
@@ -490,6 +496,13 @@ export default function TaskBoard() {
         </footer>
       </div>
 
+      {viewingTask && (
+        <TaskViewModal
+          task={viewingTask}
+          onClose={() => setViewingId(null)}
+          onEdit={openEdit}
+        />
+      )}
       {modalOpen && (
         <TaskModal
           key={editingTask?._id || "create"}

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { NextResponse, after } from "next/server";
 import connectToDatabase from "../../../../lib/mongodb";
 import { sendTaskAssignmentNotification } from "../../../../lib/telegram";
+import Comment from "../../../../models/Comment";
 import Task from "../../../../models/Task";
 
 export const runtime = "nodejs";
@@ -109,6 +110,7 @@ export async function DELETE(_request, { params }) {
     if (!deletedCount) {
       return NextResponse.json({ error: "Task not found." }, { status: 404 });
     }
+    await Comment.deleteMany({ task: id });
 
     return NextResponse.json({ success: true });
   } catch (error) {
