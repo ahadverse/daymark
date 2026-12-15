@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { NextResponse, after } from "next/server";
 import connectToDatabase from "../../../../lib/mongodb";
+import { sendTaskAssignmentNotificationToDiscord } from "../../../../lib/discord";
 import { sendTaskAssignmentNotification } from "../../../../lib/telegram";
 import Comment from "../../../../models/Comment";
 import Task from "../../../../models/Task";
@@ -77,6 +78,13 @@ export async function PATCH(request, { params }) {
         const notification = await sendTaskAssignmentNotification(task, "reassigned");
         if (!notification.sent && notification.configured) {
           console.error("Task reassigned, but Telegram notification failed:", notification.error);
+        }
+      });
+
+      after(async () => {
+        const notification = await sendTaskAssignmentNotificationToDiscord(task, "reassigned");
+        if (!notification.sent && notification.configured) {
+          console.error("Task reassigned, but Discord notification failed:", notification.error);
         }
       });
     }

@@ -1,5 +1,6 @@
 import { NextResponse, after } from "next/server";
 import connectToDatabase from "../../../lib/mongodb";
+import { sendTaskAssignmentNotificationToDiscord } from "../../../lib/discord";
 import { sendTaskAssignmentNotification } from "../../../lib/telegram";
 import Task from "../../../models/Task";
 
@@ -55,6 +56,13 @@ export async function POST(request) {
       const notification = await sendTaskAssignmentNotification(task, "created");
       if (!notification.sent && notification.configured) {
         console.error("Task created, but Telegram notification failed:", notification.error);
+      }
+    });
+
+    after(async () => {
+      const notification = await sendTaskAssignmentNotificationToDiscord(task, "created");
+      if (!notification.sent && notification.configured) {
+        console.error("Task created, but Discord notification failed:", notification.error);
       }
     });
 

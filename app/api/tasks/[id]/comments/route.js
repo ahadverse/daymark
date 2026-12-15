@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { NextResponse, after } from "next/server";
 import connectToDatabase from "../../../../../lib/mongodb";
+import { sendTaskCommentNotificationToDiscord } from "../../../../../lib/discord";
 import { sendTaskCommentNotification } from "../../../../../lib/telegram";
 import Task from "../../../../../models/Task";
 import Comment from "../../../../../models/Comment";
@@ -69,6 +70,13 @@ export async function POST(request, { params }) {
       const notification = await sendTaskCommentNotification(task, comment);
       if (!notification.sent && notification.configured) {
         console.error("Comment saved, but Telegram notification failed:", notification.error);
+      }
+    });
+
+    after(async () => {
+      const notification = await sendTaskCommentNotificationToDiscord(task, comment);
+      if (!notification.sent && notification.configured) {
+        console.error("Comment saved, but Discord notification failed:", notification.error);
       }
     });
 

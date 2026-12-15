@@ -51,6 +51,29 @@ Next.js server after changing environment variables. If Telegram is unavailable
 or not configured, the task is still saved and the board reports that the
 notification could not be delivered.
 
+## Discord notifications
+
+The app can also send task creation, reassignment, and new comment notifications
+to a Discord channel.
+
+1. Create an application in the [Discord Developer Portal](https://discord.com/developers/applications),
+   add a bot, and copy its token.
+2. Invite the bot to your server with permission to view the target channel and
+   send messages.
+3. Enable Developer Mode in Discord, right-click the target channel, and choose
+   **Copy Channel ID**.
+4. Add the bot token and channel ID to `.env.local`:
+
+```dotenv
+DISCORD_BOT_TOKEN=your_bot_token
+DISCORD_CHANNEL_ID=your_channel_id
+```
+
+Keep the bot token private and never use a `NEXT_PUBLIC_` prefix. Restart the
+Next.js server after changing environment variables. Discord notifications are
+independent of Telegram; if Discord is unavailable or not configured, tasks and
+comments are still saved.
+
 For MongoDB Atlas SRV connections, you can optionally set
 `DNS_SERVERS=1.1.1.1,1.0.0.1`. The app applies these resolvers before connecting
 to MongoDB.
